@@ -148,12 +148,18 @@ input. `PrefixLast := False` uses strict parsing. Malformed queries raise
 `EFerret` with a correction to make.
 
 Very common short words do not decide an ordinary multiword search.
-With at least eight indexed documents, a completed one- or two-character
-word found in at least half the documents is left out when its branch
+With at least eight indexed documents, a completed word of up to four
+characters found in at least half the documents is left out when its branch
 has another required term. It contributes neither ranking nor snippet
 marks. There is no stop-word list. Quotes, exclusions, unfinished prefixes,
 identifiers, and branches containing only short common words keep their
 meaning. Quote a short word to require it explicitly.
+
+A whole-title match receives a 20 percent score bonus within its match
+tier. It uses the case- and accent-folded stored title and the retained
+words of each query branch. The bonus precedes any fact preference and
+applies only when the title field is searched. It is bounded; it does not
+guarantee first place over every other text score or host preference.
 
 Unicode letters and numbers form words. Case and accents are folded for
 matching. Display keeps the original text. Camel case, dots and underscores
