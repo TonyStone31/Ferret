@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <Package Version="5">
+    <Name Value="FerretPkg"/>
+    <Type Value="RunAndDesignTime"/>
+    <Author Value="Tony Stone"/>
+    <CompilerOptions>
+      <Version Value="11"/>
+      <SearchPaths>
+        <IncludeFiles Value="src"/>
+        <OtherUnitFiles Value="src;src/snowball"/>
+        <UnitOutputDirectory Value="lib/components/pkg/$(TargetCPU)-$(TargetOS)"/>
+      </SearchPaths>
+    </CompilerOptions>
+    <Description Value="Ferret: full-text search. TFerretIndex holds the documents, TFerretFolderFeed keeps it current with a folder of files, TFerretDataFeed follows dataset rows, TFerretSearchBox searches as it is typed in, TFerretResultList shows the hits with the matching passage. The engine units need only the RTL and FCL."/>
+    <License Value="0BSD; Unicode data and Snowball retain their own notices."/>
+    <Version Minor="1"/>
+    <Files Count="23">
+      <Item1>
+        <Filename Value="src/ferret.pas"/>
+        <UnitName Value="Ferret"/>
+      </Item1>
+      <Item2>
+        <Filename Value="src/ferrettypes.pas"/>
+        <UnitName Value="FerretTypes"/>
+      </Item2>
+      <Item3>
+        <Filename Value="src/ferrettext.pas"/>
+        <UnitName Value="FerretText"/>
+      </Item3>
+      <Item4>
+        <Filename Value="src/ferretio.pas"/>
+        <UnitName Value="FerretIO"/>
+      </Item4>
+      <Item5>
+        <Filename Value="src/ferretcodec.pas"/>
+        <UnitName Value="FerretCodec"/>
+      </Item5>
+      <Item6>
+        <Filename Value="src/ferretsegment.pas"/>
+        <UnitName Value="FerretSegment"/>
+      </Item6>
+      <Item7>
+        <Filename Value="src/ferretstore.pas"/>
+        <UnitName Value="FerretStore"/>
+      </Item7>
+      <Item8>
+        <Filename Value="src/ferretquery.pas"/>
+        <UnitName Value="FerretQuery"/>
+      </Item8>
+      <Item9>
+        <Filename Value="src/ferretrank.pas"/>
+        <UnitName Value="FerretRank"/>
+      </Item9>
+      <Item10>
+        <Filename Value="src/ferretsnip.pas"/>
+        <UnitName Value="FerretSnip"/>
+      </Item10>
+      <Item11>
+        <Filename Value="src/ferretread.pas"/>
+        <UnitName Value="FerretRead"/>
+      </Item11>
+      <Item12>
+        <Filename Value="src/ferretsync.pas"/>
+        <UnitName Value="FerretSync"/>
+      </Item12>
+      <Item13>
+        <Filename Value="src/ferretfiles.pas"/>
+        <UnitName Value="FerretFiles"/>
+      </Item13>
+      <Item14>
+        <Filename Value="src/ferretcontrols.pas"/>
+        <UnitName Value="FerretControls"/>
+      </Item14>
+      <Item15>
+        <Filename Value="src/ferretreg.pas"/>
+        <HasRegisterProc Value="True"/>
+        <UnitName Value="FerretReg"/>
+      </Item15>
+      <Item16>
+        <Filename Value="src/ferretdata.pas"/>
+        <UnitName Value="FerretData"/>
+      </Item16>
+      <Item17>
+        <Filename Value="src/ferretcache.pas"/>
+        <UnitName Value="FerretCache"/>
+      </Item17>
+      <Item18>
+        <Filename Value="src/ferretcompress.pas"/>
+        <UnitName Value="FerretCompress"/>
+      </Item18>
+      <Item19>
+        <Filename Value="src/ferretcrc.pas"/>
+        <UnitName Value="FerretCRC"/>
+      </Item19>
+      <Item20>
+        <Filename Value="src/ferretstem.pas"/>
+        <UnitName Value="FerretStem"/>
+      </Item20>
+      <Item21>
+        <Filename Value="src/ferretspell.pas"/>
+        <UnitName Value="FerretSpell"/>
+      </Item21>
+      <Item22>
+        <Filename Value="src/ferretsuggest.pas"/>
+        <UnitName Value="FerretSuggest"/>
+      </Item22>
+      <Item23>
+        <Filename Value="src/ferretcomplete.pas"/>
+        <UnitName Value="FerretComplete"/>
+      </Item23>
+    </Files>
+    <RequiredPkgs Count="1">
+      <Item1>
+        <PackageName Value="LCL"/>
+      </Item1>
+    </RequiredPkgs>
+    <UsageOptions>
+      <UnitPath Value="$(PkgOutDir)"/>
+    </UsageOptions>
+    <PublishOptions>
+      <Version Value="2"/>
+    </PublishOptions>
+  </Package>
+</CONFIG>

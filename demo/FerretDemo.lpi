@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectOptions>
+    <Version Value="12"/>
+    <General>
+      <Flags>
+        <MainUnitHasCreateFormStatements Value="False"/>
+      </Flags>
+      <Title Value="Ferret Demo"/>
+      <Scaled Value="True"/>
+      <Icon Value="0"/>
+      <ResourceType Value="res"/>
+    </General>
+    <RequiredPackages Count="2">
+      <Item1>
+        <PackageName Value="FerretPkg"/>
+        <DefaultFilename Value="../ferretpkg.lpk" Prefer="True"/>
+      </Item1>
+      <Item2>
+        <PackageName Value="LCL"/>
+      </Item2>
+    </RequiredPackages>
+    <Units Count="2">
+      <Unit0>
+        <Filename Value="FerretDemo.lpr"/>
+        <IsPartOfProject Value="True"/>
+      </Unit0>
+      <Unit1>
+        <Filename Value="DemoMain.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="DemoForm"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit1>
+    </Units>
+  </ProjectOptions>
+  <CompilerOptions>
+    <Version Value="11"/>
+    <Target>
+      <Filename Value="../lib/components/demo/FerretDemo"/>
+    </Target>
+    <SearchPaths>
+      <UnitOutputDirectory Value="../lib/components/demo/$(TargetCPU)-$(TargetOS)"/>
+    </SearchPaths>
+    <Linking>
+      <Options>
+        <Win32>
+          <GraphicApplication Value="True"/>
+        </Win32>
+      </Options>
+    </Linking>
+  </CompilerOptions>
+</CONFIG>
