@@ -1,6 +1,7 @@
 # Only what is published is listed; everything else stays home.
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/LICENSE
 !/ferretpkg.lpk

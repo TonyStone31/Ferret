@@ -1,0 +1,2 @@
+# GitHub reads .inc files as C++: these are Pascal (the Unicode tables).
+*.inc linguist-language=Pascal
