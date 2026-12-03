@@ -419,8 +419,13 @@ begin
   BorderStyle := bsNone;
   FormStyle := fsSplash;
   ShowInTaskBar := stNever;
+  // GTK3 places a borderless window that has a popup parent relative to
+  // that parent instead of the screen, so there the list goes without one:
+  // it is a popup window that stays above the form by itself.
+  {$IFNDEF LCLGtk3}
   PopupMode := pmExplicit;
   PopupParent := GetParentForm(Box);
+  {$ENDIF}
   Color := clWindow;
 end;
 

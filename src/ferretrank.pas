@@ -30,6 +30,7 @@ implementation
 const
   LengthNormalization = 0.6;
   WholeTitleBoost = 1.2;
+  TwoWordTitleBoost = 1.8;
 
 function ComparePrefix(List: TStringList; A, B: integer): integer;
 begin
@@ -340,15 +341,66 @@ begin
   if Best < MaxInt then Result := 0.2 / (1 + Best);
 end;
 
-function TitleFactor(Query: TFerretQuery; const Parsed: TFerretParsedQuery; BranchNumber: integer; Doc: TFerretDocument): double;
+function NamedTitle(const Title, Folded, First, Second: string): boolean;
+var
+  Tokens: TFerretTokens;
+  Count, I, Part: integer;
+begin
+  if Length(Title) > 64 then Exit(False);
+  if Folded = First + ' ' + Second then Exit(True);
+  if (Folded <> First + Second) and (Folded <> 't' + First + Second) then Exit(False);
+  Tokens := SplitText(Title, Count);
+  Part := 0;
+  for I := 0 to High(Tokens) do
+    if Tokens[I].Primary then
+    begin
+      if (I = 0) and (Count = 3) and (Tokens[I].Term = 't') then Continue;
+      case Part of
+        0: if Tokens[I].Term <> First then Exit(False);
+        1: if Tokens[I].Term <> Second then Exit(False);
+        else
+          Exit(False);
+      end;
+      Inc(Part);
+    end;
+  Result := Part = 2;
+end;
+
+function FieldPresent(const Items: TFerretPostings; Field: integer): boolean;
 var
   I: integer;
 begin
+  for I := 0 to High(Items) do
+  begin
+    if Items[I].Field = Field then Exit(True);
+    if Items[I].Field > Field then Break;
+  end;
+  Result := False;
+end;
+
+function TitleFactor(Query: TFerretQuery; const Parsed: TFerretParsedQuery; BranchNumber: integer; Doc: TFerretDocument; const Local: array of TFerretPostings): double;
+var
+  I: integer;
+  Title, Folded: string;
+begin
   Result := 1;
   if not Query.IncludesField('title') then Exit;
-  if Parsed.Titles[BranchNumber] = '' then Exit;
-  for I := 0 to High(Doc.Fields) do
-    if (Doc.Fields[I].Name = 'title') and (FoldText(Trim(Doc.Fields[I].Text)) = Parsed.Titles[BranchNumber]) then Exit(WholeTitleBoost);
+  with Parsed.Titles[BranchNumber] do
+  begin
+    if Text = '' then Exit;
+    for I := 0 to High(Doc.Fields) do
+      if Doc.Fields[I].Name = 'title' then
+      begin
+        Title := Trim(Doc.Fields[I].Text);
+        Folded := FoldText(Title);
+        if Pair and NamedTitle(Title, Folded, Parsed.Clauses[First].Words[0].Term, Parsed.Clauses[Second].Words[0].Term) and
+          FieldPresent(Local[First], I) and FieldPresent(Local[Second], I) then Exit(TwoWordTitleBoost);
+        if Folded = Text then
+        begin
+          Exit(WholeTitleBoost);
+        end;
+      end;
+  end;
 end;
 
 function ScoreDocument(Store: TFerretStore; Query: TFerretQuery; const Parsed: TFerretParsedQuery; const Matches: TAllMatches; Number: integer;
@@ -415,7 +467,7 @@ begin
         Previous := I;
         if WantParts then Hit.Parts[I] := Local[I];
       end;
-    Score := Score * TitleFactor(Query, Parsed, B, Doc);
+    Score := Score * TitleFactor(Query, Parsed, B, Doc, Local);
     if (Tier < Hit.Tier) or ((Tier = Hit.Tier) and (Score > Hit.Score)) then
     begin
       Hit.Score := Score;
@@ -1055,7 +1107,10 @@ begin
           if Previous >= 0 then Score := Score + 0.2 * (Scores[Previous] + Scores[I]);
           Previous := I;
         end;
-      if TitlePresent then Score := Score * WholeTitleBoost;
+      if TitlePresent then
+        if Parsed.Titles[B].Pair then Score := Score * TwoWordTitleBoost
+        else
+          Score := Score * WholeTitleBoost;
       if Score > Result then Result := Score;
     end;
 end;
@@ -1149,7 +1204,7 @@ begin
     Hit.Number := Number;
     Hit.Id := Doc.Id;
     Hit.Score := FrequencyScore(Store, Query, Clauses[0].Words[0], Number, Present, TitlePresent);
-    if TitlePresent then Hit.Score := Hit.Score * TitleFactor(Query, Parsed, 0, Doc);
+    if TitlePresent then Hit.Score := Hit.Score * TitleFactor(Query, Parsed, 0, Doc, []);
     Hit.Score := Hit.Score * Factor;
     Exit(True);
   end;
@@ -1350,22 +1405,33 @@ end;
 function RankDocuments(Store: TFerretStore; Query: TFerretQuery; const Parsed: TFerretParsedQuery; out Total: integer): TFerretRankedHits;
 var
   Relevant: TFerretParsedQuery;
-  I, J, B: integer;
+  I, J: integer;
 begin
   Relevant := RelevantClauses(Store, Parsed);
-  Relevant.Titles := nil;
   SetLength(Relevant.Titles, Relevant.Branches);
   for I := 0 to High(Relevant.Clauses) do
     with Relevant.Clauses[I] do
       if not Negative then
-      begin
-        B := Branch;
-        for J := 0 to High(Words) do
+        with Relevant.Titles[Branch] do
         begin
-          if Relevant.Titles[B] <> '' then Relevant.Titles[B] := Relevant.Titles[B] + ' ';
-          Relevant.Titles[B] := Relevant.Titles[B] + Words[J].Term;
+          Inc(ClauseCount);
+          case ClauseCount of
+            1: First := I;
+            2:
+            begin
+              Second := I;
+              Pair := (PlainWord(Relevant.Clauses[First]) <> '') and (PlainWord(Relevant.Clauses[Second], True) <> '') and
+                (Relevant.Clauses[First].TextStart <> TextStart);
+            end;
+            else
+              Pair := False;
+          end;
+          for J := 0 to High(Words) do
+          begin
+            if Text <> '' then Text := Text + ' ';
+            Text := Text + Words[J].Term;
+          end;
         end;
-      end;
   if Query.Prune then Result := RankFast(Store, Query, Relevant, Total)
   else
     Result := RankPlain(Store, Query, Relevant, Total);

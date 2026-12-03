@@ -757,6 +757,7 @@ begin
     FStore.BeginQuery;
     try
       Parsed := ParseQuery(Query.Text, Query.PrefixLast);
+      OmitQuestionWords(Parsed);
       if FStore.Stemmers <> nil then
         for I := 0 to High(Parsed.Clauses) do
           if not Parsed.Clauses[I].Phrase and not Parsed.Clauses[I].Negative then
@@ -776,6 +777,7 @@ begin
           Scope.Limit := 0;
           Scope.Snippets := False;
           Suggested := ParseQuery(Corrected, Query.PrefixLast);
+          OmitQuestionWords(Suggested);
           for I := 0 to High(Suggested.Clauses) do Suggested.Clauses[I].Prefix := False;
           Scope.PrepareFilters;
           RankDocuments(FStore, Scope, Suggested, SuggestedTotal);

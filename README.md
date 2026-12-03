@@ -151,15 +151,19 @@ Very common short words do not decide an ordinary multiword search.
 With at least eight indexed documents, a completed word of up to four
 characters found in at least half the documents is left out when its branch
 has another required term. It contributes neither ranking nor snippet
-marks. There is no stop-word list. Quotes, exclusions, unfinished prefixes,
+marks. Quotes, exclusions, unfinished prefixes,
 identifiers, and branches containing only short common words keep their
 meaning. Quote a short word to require it explicitly.
 
-A whole-title match receives a 20 percent score bonus within its match
-tier. It uses the case- and accent-folded stored title and the retained
-words of each query branch. The bonus precedes any fact preference and
-applies only when the title field is searched. It is bounded; it does not
-guarantee first place over every other text score or host preference.
+Search leaves out recognized English question openings such as `what is`
+and `how to` when the question has a subject. It also leaves out completed,
+unquoted articles in those questions.
+
+Matching the whole stored title raises the score within the match tier.
+Two words that cover a complete identifier title, such as `string list`
+in `TStringList`, receive a higher title bonus. Title bonuses use the case- and
+accent-folded stored title, precede fact preferences, and apply only
+when the title field is searched.
 
 Unicode letters and numbers form words. Case and accents are folded for
 matching. Display keeps the original text. Camel case, dots and underscores

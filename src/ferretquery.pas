@@ -15,15 +15,98 @@ type
   end;
   TFerretClauses = array of TFerretClause;
 
+  TFerretBranchTitle = record
+    Text: string;
+    First, Second, ClauseCount: integer;
+    Pair: boolean;
+  end;
+
   TFerretParsedQuery = record
     Clauses: TFerretClauses;
     Branches: integer;
-    Titles: TFerretStrings;
+    Titles: array of TFerretBranchTitle;
   end;
 
 function ParseQuery(const Text: string; PrefixLast: boolean): TFerretParsedQuery;
+function PlainWord(const Clause: TFerretClause; AllowPrefix: boolean = False): string;
+procedure OmitQuestionWords(var Parsed: TFerretParsedQuery);
 
 implementation
+
+function PlainWord(const Clause: TFerretClause; AllowPrefix: boolean): string;
+begin
+  Result := '';
+  if not (Clause.Negative or Clause.Phrase) and (AllowPrefix or not Clause.Prefix) and (Length(Clause.Words) = 1) and Clause.Words[0].StemAllowed and
+    (Clause.Words[0].Span = 1) then
+    Result := Clause.Words[0].Term;
+end;
+
+function Article(const Clause: TFerretClause; AllowPrefix: boolean): boolean;
+begin
+  case PlainWord(Clause, AllowPrefix) of
+    'a', 'an', 'the': Result := True;
+    else
+      Result := False;
+  end;
+end;
+
+function QuestionStart(const Clauses: TFerretClauses; First, After: integer): integer;
+var
+  Content, Subject: integer;
+begin
+  Result := First;
+  if (After - First < 3) or (Clauses[First].TextStart = Clauses[First + 1].TextStart) then Exit;
+  case PlainWord(Clauses[First]) + ' ' + PlainWord(Clauses[First + 1]) of
+    'what is', 'what are', 'how to': Content := First + 2;
+    'how do', 'how can':
+    begin
+      if (After - First < 4) or (PlainWord(Clauses[First + 2]) <> 'i') or (Clauses[First + 1].TextStart = Clauses[First + 2].TextStart) then Exit;
+      Content := First + 3;
+    end;
+    else
+      Exit;
+  end;
+  // A question opening alone is still searchable as typed.
+  Subject := Content;
+  while Subject < After do
+  begin
+    if not (Clauses[Subject].Negative or Article(Clauses[Subject], True)) then Exit(Content);
+    Inc(Subject);
+  end;
+end;
+
+procedure OmitQuestionWords(var Parsed: TFerretParsedQuery);
+var
+  Kept: TFerretClauses;
+  First, After, Content, I, N: integer;
+begin
+  if Length(Parsed.Clauses) < 3 then Exit;
+  Kept := nil;
+  First := 0;
+  N := 0;
+  while First < Length(Parsed.Clauses) do
+  begin
+    After := First + 1;
+    while (After < Length(Parsed.Clauses)) and (Parsed.Clauses[After].Branch = Parsed.Clauses[First].Branch) do Inc(After);
+    Content := QuestionStart(Parsed.Clauses, First, After);
+    if (Content > First) and (Kept = nil) then
+    begin
+      Kept := Copy(Parsed.Clauses);
+      N := First;
+    end;
+    if Kept <> nil then
+      for I := Content to After - 1 do
+      begin
+        if (Content > First) and Article(Parsed.Clauses[I], False) then Continue;
+        Kept[N] := Parsed.Clauses[I];
+        Inc(N);
+      end;
+    First := After;
+  end;
+  if Kept = nil then Exit;
+  SetLength(Kept, N);
+  Parsed.Clauses := Kept;
+end;
 
 function QueryWords(const Text: string; Phrase: boolean): TFerretTokens;
 var
